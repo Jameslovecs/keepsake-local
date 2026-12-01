@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Find the important documents hiding in your photos. Private, on-device document organization. No uploads, no account."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; style-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
+    <title>Keepsake — Your documents, within reach</title>
+    <link rel="icon" href="icon.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script src="vendor/tesseract.min.js" defer></script>
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="./"><span class="brand-icon">k.</span> keepsake</a>
+      <div class="workspace-label">YOUR SPACE</div>
+      <nav id="navigation" aria-label="Document categories"></nav>
+      <div class="sidebar-bottom">
+        <div class="shield">◇</div>
+        <strong>Private by design.</strong>
+        <p>Your photos stay on this device. Always yours.</p>
+        <button class="text-button" id="privacy">How it works</button>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div class="breadcrumb">Personal workspace <span>/</span> Library</div>
+        <span class="local-badge">◉ On-device only</span>
+      </header>
+      <section class="intro">
+        <div>
+          <div class="eyebrow">LESS SEARCHING. MORE LIVING.</div>
+          <h1>Important things.<br /><em>Right where you need them.</em></h1>
+          <p>
+            A little order for the documents hiding in your camera roll.<br
+              class="desktop"
+            />
+            Find, organize, and keep them close — without uploading a thing.
+          </p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="paper back">
+            TRAVEL DOCUMENT<br /><span>••••••••••</span>
+          </div>
+          <div class="paper front">
+            <span class="tiny">YOUR EVERYDAY, ORGANIZED</span>
+            <div class="art-symbol">✳</div>
+            <strong>A place for<br />what matters.</strong>
+            <div class="paper-line"></div>
+          </div>
+          <span class="art-seal">LOCAL<br />ONLY</span>
+        </div>
+      </section>
+      <section
+        class="import-panel"
+        id="drop-zone"
+        aria-label="Import document photos"
+      >
+        <div class="import-icon">＋</div>
+        <div>
+          <h2>Bring your important photos together</h2>
+          <p>
+            Drop images here, or choose from your device. JPG, PNG, WebP · up to
+            20 MB each.
+          </p>
+        </div>
+        <button class="primary" id="import">Choose photos</button
+        ><input
+          id="file-input"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          hidden
+        />
+      </section>
+      <div class="processing" id="processing" role="status" hidden></div>
+      <section class="library">
+        <div class="library-heading">
+          <div>
+            <h2 id="section-title">Your library <span id="total">0</span></h2>
+            <p id="library-caption">A clearer view of what matters.</p>
+          </div>
+          <div class="library-actions">
+            <button class="text-button" id="samples">Try sample library</button
+            ><button class="text-button danger" id="clear">
+              Clear library
+            </button>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="search"
+            ><span aria-hidden="true">⌕</span
+            ><input
+              id="search"
+              type="search"
+              placeholder="Search documents, names, or any text…"
+              aria-label="Search documents"
+            /><kbd>/</kbd></label
+          ><label class="sort-label"
+            ><span class="sr-only">Sort documents</span
+            ><select id="sort">
+              <option value="newest">Recently added</option>
+              <option value="name">Name A–Z</option>
+              <option value="category">Category</option>
+            </select></label
+          >
+        </div>
+        <div id="filters" class="filters" aria-label="Quick filters">
+          <button class="chip active" data-filter="all">All items</button
+          ><button class="chip" data-filter="favorites">Favorites</button
+          ><button class="chip" data-filter="review">Needs review</button>
+        </div>
+        <div id="grid" class="grid"></div>
+        <div id="empty" class="empty">
+          <div>✳</div>
+          <h3>A fresh start for your documents.</h3>
+          <p>
+            Choose a few photos to get started, or explore with fictional
+            samples.
+          </p>
+          <button class="secondary" id="empty-samples">
+            Explore sample library
+          </button>
+        </div>
+      </section>
+      <footer>
+        <span>Made for peace of mind.</span
+        ><span>Session-only storage · Refreshing clears your library</span
+        ><a
+          href="https://github.com/Jameslovecs/keepsake-local"
+          target="_blank"
+          rel="noreferrer"
+          >Open source ↗</a
+        >
+      </footer>
+    </main>
+    <dialog id="detail">
+      <div class="dialog-header">
+        <span>DOCUMENT DETAILS</span
+        ><button
+          class="icon-button"
+          id="close-detail"
+          aria-label="Close details"
+        >
+          ✕
+        </button>
+      </div>
+      <div class="detail-layout">
+        <div id="preview"></div>
+        <form id="edit-form">
+          <label
+            >Document name<input
+              id="edit-name"
+              maxlength="150"
+              required /></label
+          ><label>Category<select id="edit-category"></select></label
+          ><label
+            >Notes<textarea
+              id="edit-notes"
+              rows="2"
+              placeholder="Add a reminder or context"
+            ></textarea></label
+          ><label
+            >Recognized text<textarea id="edit-text" rows="7"></textarea>
+          </label>
+          <p class="detail-hint">
+            OCR and categories can be wrong. Check the original before relying
+            on any information.
+          </p>
+          <div class="detail-actions">
+            <button class="primary" type="submit">Save changes</button
+            ><button class="text-button danger" type="button" id="remove">
+              Remove
+            </button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+    <dialog id="privacy-dialog">
+      <div class="dialog-header">
+        <span>PRIVATE BY DESIGN</span
+        ><button
+          class="icon-button"
+          id="close-privacy"
+          aria-label="Close privacy information"
+        >
+          ✕
+        </button>
+      </div>
+      <h2>Your documents never leave this browser.</h2>
+      <p>
+        Keepsake reads selected images using an OCR engine running on your
+        device, then suggests categories from the recognized text. There is no
+        cloud AI, photo upload, account, or analytics.
+      </p>
+      <p>
+        Images and recognized text are held in this tab's memory only. Closing
+        or refreshing the page clears your library. Your original photos are
+        never changed or deleted.
+      </p>
+      <p>
+        The app downloads its OCR engine and English language model from this
+        website. Hosting infrastructure receives ordinary page and asset
+        requests, but not your document content. Existing iCloud or device
+        backup settings are outside this app's control.
+      </p>
+      <p>
+        This MVP supports English text in JPG, PNG, and WebP images. It does not
+        scan your whole photo library, accept PDF/HEIC files, or determine
+        whether a document is legally valid.
+      </p>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+  </body>
+</html>
